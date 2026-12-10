@@ -544,7 +544,7 @@ main {
   <div class="header-top">
     <div class="bus-icon">🚌</div>
     <div class="header-title">
-      <h1>福島交通バス <span class="version-label">v4.1</span> <time id="bus-updated"></time></h1>
+      <h1>福島交通バス <span class="version-label">v4.2</span> <time id="bus-updated"></time></h1>
       <p>郡山駅前 - 台新 - 静御前堂 / 郡山駅前 - 針生</p>
     </div>
     <div class="clock">
@@ -693,18 +693,6 @@ main {
     updateControls();
 
     const trips = getTrips();
-    const now = new Date();
-    const nowMinutes = now.getHours() * 60 + now.getMinutes();
-    let nextIndex = -1;
-    let minDiff = Infinity;
-    trips.forEach((trip, index) => {
-      const diff = toMinutes(trip.departure) - nowMinutes;
-      if (diff >= 0 && diff < minDiff) {
-        minDiff = diff;
-        nextIndex = index;
-      }
-    });
-
     const columnTags = dir === 'down' ? ['発', '着', '着'] : ['発', '発', '着'];
     document.getElementById('lbl-col-1').innerHTML =
       `${dir === 'down' ? '郡山駅前' : '静御前堂'}<span class="en">${columnTags[0]}</span>`;
@@ -720,18 +708,16 @@ main {
     }
 
     const groups = {};
-    trips.forEach((trip, index) => {
+    trips.forEach((trip) => {
       const hour = trip.departure.split(':')[0];
       if (!groups[hour]) groups[hour] = [];
-      groups[hour].push({ trip, index });
+      groups[hour].push(trip);
     });
 
     let html = '';
     Object.keys(groups).sort((a, b) => Number(a) - Number(b)).forEach((hour) => {
       html += `<div class="hour-sep" data-hour="${Number(hour)}"><div class="hour-sep-num">${escapeHtmlText(hour)}</div><div class="hour-sep-line"></div></div>`;
-      groups[hour].forEach(({ trip, index }) => {
-        const isPast = toMinutes(trip.departure) < nowMinutes;
-        const isNext = index === nextIndex;
+      groups[hour].forEach((trip) => {
         const firstStopLabel = dir === 'down' ? trip.fromStop : (trip.midpointStop || '');
         const firstStopTime = dir === 'down' ? trip.departure : (trip.midpoint_time || '');
         const secondStopLabel = dir === 'down' ? trip.toStop : trip.fromStop;
@@ -748,11 +734,11 @@ main {
         const secondDuration = reversed ? '' : durationText(firstStopTime, secondStopTime);
         const thirdDuration = reversed ? '' : durationText(secondStopTime, thirdStopTime);
         html += `
-          <section class="trip-row${isPast ? ' past' : ''}${isNext ? ' next' : ''}" data-start-minutes="${toMinutes(trip.departure)}" data-departure-minutes="${toMinutes(trip.departure)}">
+          <section class="trip-row" data-start-minutes="${toMinutes(trip.departure)}">
             <div class="trip-main">
               <span class="route-no">${escapeHtmlText(trip.route_no)}</span>
               <div class="trip-destination">${escapeHtmlText(trip.destination)}</div>
-              <div class="trip-meta"><span class="next-chip"${isNext ? '' : ' hidden'}>次発</span><span>のりば ${escapeHtmlText(trip.platform)}</span></div>
+              <div class="trip-meta"><span class="next-chip" hidden>次発</span><span>のりば ${escapeHtmlText(trip.platform)}</span></div>
               ${reversed ? `<div class="trip-meta">${escapeHtmlText(stopOrder.join(' → '))}</div>` : ''}
             </div>
             <div class="time-cell departure">
@@ -775,7 +761,8 @@ main {
     });
 
     list.innerHTML = html;
-    lastStatusMinute = nowMinutes;
+    lastStatusMinute = undefined;
+    refreshTripStatus();
     if (!hasAutoScrolled) {
       hasAutoScrolled = true;
       setTimeout(scrollToNextTrip, 0);
@@ -809,11 +796,11 @@ main {
     const rows = document.querySelectorAll('#trip-list .trip-row');
     let nextRow;
     for (const row of rows) {
-      const departure = Number(row.dataset.departureMinutes);
+      const departure = Number(row.dataset.startMinutes);
       const past = departure < nowMinutes;
       row.classList.toggle('past', past);
       if (past) continue;
-      if (!nextRow || departure < Number(nextRow.dataset.departureMinutes)) nextRow = row;
+      if (!nextRow || departure < Number(nextRow.dataset.startMinutes)) nextRow = row;
     }
     for (const row of rows) {
       row.classList.toggle('next', row === nextRow);
