@@ -630,11 +630,15 @@ main {
     return `${diff > 720 ? 1440 - diff : diff}<span class="duration-unit">min</span>`;
   }
 
+  function escapeHtmlText(value) {
+    return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+
   function timeLabelHtml(kind, label) {
     if (!label || label === '郡山駅前' || label === '静御前堂') {
       return `<div class="time-label ${kind} placeholder" aria-hidden="true">&nbsp;</div>`;
     }
-    return `<div class="time-label ${kind}">${label}</div>`;
+    return `<div class="time-label ${kind}">${escapeHtmlText(label)}</div>`;
   }
 
   function listTop() {
@@ -726,7 +730,7 @@ main {
 
     let html = '';
     Object.keys(groups).sort((a, b) => Number(a) - Number(b)).forEach((hour) => {
-      html += `<div class="hour-sep" data-hour="${hour}"><div class="hour-sep-num">${hour}</div><div class="hour-sep-line"></div></div>`;
+      html += `<div class="hour-sep" data-hour="${Number(hour)}"><div class="hour-sep-num">${escapeHtmlText(hour)}</div><div class="hour-sep-line"></div></div>`;
       groups[hour].forEach(({ trip, index }) => {
         const isPast = toMinutes(trip.departure) < nowMinutes;
         const isNext = index === nextIndex;
@@ -739,23 +743,23 @@ main {
         html += `
           <section class="trip-row${isPast ? ' past' : ''}${isNext ? ' next' : ''}" data-start-minutes="${toMinutes(trip.departure)}" data-departure-minutes="${toMinutes(trip.departure)}">
             <div class="trip-main">
-              <span class="route-no">${trip.route_no}</span>
-              <div class="trip-destination">${trip.destination}</div>
-              <div class="trip-meta"><span class="next-chip"${isNext ? '' : ' hidden'}>次発</span><span>のりば ${trip.platform}</span></div>
+              <span class="route-no">${escapeHtmlText(trip.route_no)}</span>
+              <div class="trip-destination">${escapeHtmlText(trip.destination)}</div>
+              <div class="trip-meta"><span class="next-chip"${isNext ? '' : ' hidden'}>次発</span><span>のりば ${escapeHtmlText(trip.platform)}</span></div>
             </div>
             <div class="time-cell departure">
               ${timeLabelHtml('dep', firstStopLabel)}
-              <div class="time-value">${firstStopTime}</div>
+              <div class="time-value">${escapeHtmlText(firstStopTime)}</div>
             </div>
             <div class="time-cell midpoint">
               ${durationText(firstStopTime, secondStopTime) ? `<span class="duration-badge">${durationText(firstStopTime, secondStopTime)}</span>` : ''}
               ${timeLabelHtml('mid', secondStopLabel)}
-              <div class="time-value">${secondStopTime}</div>
+              <div class="time-value">${escapeHtmlText(secondStopTime)}</div>
             </div>
             <div class="time-cell arrival">
               ${durationText(secondStopTime, thirdStopTime) ? `<span class="duration-badge">${durationText(secondStopTime, thirdStopTime)}</span>` : ''}
               ${timeLabelHtml('arr', thirdStopLabel)}
-              <div class="time-value">${thirdStopTime}</div>
+              <div class="time-value">${escapeHtmlText(thirdStopTime)}</div>
             </div>
           </section>
         `;

@@ -333,6 +333,10 @@ header {
   }
 
   // ── Render ─────────────────────────────────────────────
+  function escapeHtmlText(value) {
+    return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+
   function render(options = {}) {
     document.getElementById('btn-down').className = 'dir-btn'+(dir==='down'?' active':'');
     document.getElementById('btn-up').className   = 'dir-btn'+(dir==='up'  ?' active':'');
@@ -395,9 +399,9 @@ header {
 
         html += `<div class="${cls}" data-start-minutes="${toMins(t0)}">
           <div class="cell-info">
-            <span class="train-badge badge-${t.type}">${t.name}</span>
+            <span class="train-badge badge-${t.type}">${escapeHtmlText(t.name)}</span>
             <div class="train-meta">
-              <span class="train-num">${t.id}号</span>
+              <span class="train-num">${escapeHtmlText(t.id)}号</span>
               ${isNext ? '<span class="next-label">次発</span>' : ''}
               ${dir==='up' && t.origin==='koriyama' ? '<span class="origin-label">郡山始発</span>' : ''}
             </div>

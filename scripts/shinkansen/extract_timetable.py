@@ -8,6 +8,7 @@ This script fetches the JR East line timetable pages and converts them into the
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -356,12 +357,16 @@ def extract_trains(
 
 
 def render_train(train: Train) -> str:
-    origin = f", origin:'{train.origin}'" if train.origin else ""
-    times = ", ".join(f"'{value}'" for value in train.times)
-    return (
-        f"  {{ id:'{train.id}', type:'{train.type}', name:'{train.name}', "
-        f"dest:'{train.dest}', times:[{times}]{origin} }},"
-    )
+    payload = {
+        "id": train.id,
+        "type": train.type,
+        "name": train.name,
+        "dest": train.dest,
+        "times": train.times,
+    }
+    if train.origin:
+        payload["origin"] = train.origin
+    return f"  {json.dumps(payload, ensure_ascii=False)},"
 
 
 def render_js(data: dict[str, list[Train]]) -> str:

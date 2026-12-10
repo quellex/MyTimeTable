@@ -724,24 +724,28 @@ header {
     return groups;
   }
 
+  function escapeHtmlText(value) {
+    return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+
   function renderItem(item, nextId, nowMinutes) {
     const isPast = toMinutes(item.departure) < nowMinutes;
     const isNext = item.id === nextId;
     return `
       <section class="leg-row ${item.kind}${isPast ? ' past' : ''}${isNext ? ' next' : ''}" data-start-minutes="${toMinutes(item.transferTime)}">
         <div class="item-main">
-          <span class="mode-badge">${item.badge}</span>
-          <div class="item-title">${item.title}</div>
-          <div class="item-meta">${isNext ? '<span class="next-chip">次発</span>' : ''}<span>${item.meta}</span></div>
+          <span class="mode-badge">${escapeHtmlText(item.badge)}</span>
+          <div class="item-title">${escapeHtmlText(item.title)}</div>
+          <div class="item-meta">${isNext ? '<span class="next-chip">次発</span>' : ''}<span>${escapeHtmlText(item.meta)}</span></div>
         </div>
         <div class="time-cell departure">
-          <div class="time-label dep">${item.depLabel}</div>
-          <div class="time-value">${item.departure}</div>
+          <div class="time-label dep">${escapeHtmlText(item.depLabel)}</div>
+          <div class="time-value">${escapeHtmlText(item.departure)}</div>
         </div>
         <div class="time-cell arrival">
           <span class="duration-badge">${durationText(item.departure, item.arrival)}</span>
-          <div class="time-label arr">${item.arrLabel}</div>
-          <div class="time-value">${item.arrival}</div>
+          <div class="time-label arr">${escapeHtmlText(item.arrLabel)}</div>
+          <div class="time-value">${escapeHtmlText(item.arrival)}</div>
         </div>
       </section>
     `;
