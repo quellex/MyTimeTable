@@ -11,6 +11,7 @@ import argparse
 import json
 import re
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Iterable
 
@@ -18,33 +19,25 @@ import requests
 from bs4 import BeautifulSoup
 
 
-DEFAULT_URLS = {
-    "down_weekday": "https://timetables.jreast.co.jp/2604/timetable-v/003d1.html",
-    "down_weekend": "https://timetables.jreast.co.jp/2604/timetable-v/003d2.html",
-    "up_weekday": "https://timetables.jreast.co.jp/2604/timetable-v/003u1.html",
-    "up_weekend": "https://timetables.jreast.co.jp/2604/timetable-v/003u2.html",
+JR_TIMETABLE_PAGES = {
+    "down_weekday": "003d1.html",
+    "down_weekend": "003d2.html",
+    "up_weekday": "003u1.html",
+    "up_weekend": "003u2.html",
 }
 
-NAVITIME_URLS = {
-    "down_weekday": (
+
+def navitime_url(direction: str, service_date: date) -> str:
+    departure, arrival, updown = (
+        ("00006668", "00002012", 1) if direction == "down"
+        else ("00002012", "00006668", 0)
+    )
+    return (
         "https://www.navitime.co.jp/diagram/depArrTimeList"
-        "?line=00000185&departure=00006668&arrival=00002012&updown=1"
-    ),
-    "down_weekend": (
-        "https://www.navitime.co.jp/diagram/depArrTimeList"
-        "?date=2026-04-18&hour=4&departure=00006668&arrival=00002012"
-        "&line=00000185&updown=1"
-    ),
-    "up_weekday": (
-        "https://www.navitime.co.jp/diagram/depArrTimeList"
-        "?line=00000185&departure=00002012&arrival=00006668&updown=0"
-    ),
-    "up_weekend": (
-        "https://www.navitime.co.jp/diagram/depArrTimeList"
-        "?date=2026-04-18&hour=4&departure=00002012&arrival=00006668"
-        "&line=00000185&updown=0"
-    ),
-}
+        f"?date={service_date.isoformat()}&hour=4&departure={departure}"
+        f"&arrival={arrival}&line=00000185&updown={updown}"
+    )
+
 
 TYPE_MAP = {
     "やまびこ": "yamabiko",
@@ -415,60 +408,42 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Print generated JavaScript to stdout instead of writing a file.",
     )
-    parser.add_argument(
-        "--down-weekday-url",
-        default=DEFAULT_URLS["down_weekday"],
-        help="Source URL for down weekday timetable.",
-    )
-    parser.add_argument(
-        "--down-weekend-url",
-        default=DEFAULT_URLS["down_weekend"],
-        help="Source URL for down weekend timetable.",
-    )
-    parser.add_argument(
-        "--up-weekday-url",
-        default=DEFAULT_URLS["up_weekday"],
-        help="Source URL for up weekday timetable.",
-    )
-    parser.add_argument(
-        "--up-weekend-url",
-        default=DEFAULT_URLS["up_weekend"],
-        help="Source URL for up weekend timetable.",
-    )
-    return parser.parse_args()
+    parser.add_argument("--weekday-date", type=date.fromisoformat, required=True,
+                        help="Representative weekday within the source timetable month (YYYY-MM-DD).")
+    parser.add_argument("--weekend-date", type=date.fromisoformat, required=True,
+                        help="Representative weekend within the same source month (YYYY-MM-DD).")
+    for key in JR_TIMETABLE_PAGES:
+        parser.add_argument(f"--{key.replace('_', '-')}-url",
+                            help="Override the JR East source URL within the same month.")
+
+    args = parser.parse_args()
+    if args.weekday_date.weekday() >= 5 or args.weekend_date.weekday() < 5:
+        parser.error("--weekday-date must be Monday–Friday and --weekend-date Saturday–Sunday")
+    month = args.weekday_date.strftime("%y%m")
+    if args.weekend_date.strftime("%y%m") != month:
+        parser.error("Both dates must be in the same timetable month")
+    base_url = f"https://timetables.jreast.co.jp/{month}/timetable-v/"
+    for key, page in JR_TIMETABLE_PAGES.items():
+        source = getattr(args, f"{key}_url")
+        if source and not source.startswith(base_url):
+            parser.error(f"{key}: JR East source must be within {base_url}")
+        setattr(args, f"{key}_url", source or base_url + page)
+    return args
 
 
 def main() -> None:
     args = parse_args()
-    navitime_arrivals = {
-        key: parse_navitime_arrivals(url) for key, url in NAVITIME_URLS.items()
-    }
-    data = {
-        "down_weekday": extract_trains(
-            args.down_weekday_url,
-            "down",
-            "weekday/down",
-            navitime_arrivals=navitime_arrivals["down_weekday"],
-        ),
-        "down_weekend": extract_trains(
-            args.down_weekend_url,
-            "down",
-            "weekend/down",
-            navitime_arrivals=navitime_arrivals["down_weekend"],
-        ),
-        "up_weekday": extract_trains(
-            args.up_weekday_url,
-            "up",
-            "weekday/up",
-            navitime_arrivals=navitime_arrivals["up_weekday"],
-        ),
-        "up_weekend": extract_trains(
-            args.up_weekend_url,
-            "up",
-            "weekend/up",
-            navitime_arrivals=navitime_arrivals["up_weekend"],
-        ),
-    }
+    data = {}
+    for key in JR_TIMETABLE_PAGES:
+        direction, service_day = key.split("_")
+        service_date = getattr(args, f"{service_day}_date")
+        arrivals = parse_navitime_arrivals(navitime_url(direction, service_date))
+        data[key] = extract_trains(
+            getattr(args, f"{key}_url"),
+            direction,
+            f"{service_day}/{direction}",
+            navitime_arrivals=arrivals,
+        )
     js = render_js(data)
 
     if args.stdout:
