@@ -513,7 +513,7 @@ header {
   <div class="header-top">
     <div class="combo-icon">⇄</div>
     <div class="header-title">
-      <h1>新幹線・バス <span class="version-label">v4.2</span> <time id="bus-updated"></time></h1>
+      <h1>新幹線・バス <span class="version-label">v4.3</span> <time id="bus-updated"></time></h1>
       <p>上野-郡山 / 郡山駅前バス</p>
     </div>
     <div class="clock">
@@ -551,9 +551,10 @@ header {
 <button class="fab" onclick="scrollToNext()" title="次の便へ">⏱</button>
 
 <script src="../service-day.js"></script>
+<script src="../timetable-loader.js"></script>
 <script>
 (async function init() {
-  const [busData, shinkansenData] = await Promise.all([loadBusData(), loadShinkansenData()]);
+  const [busData, shinkansenData] = await Promise.all([loadTimetableData('bus'), loadTimetableData('shinkansen')]);
   const updatedDate = busData?.generatedAt?.split('T')[0];
   if (updatedDate) {
     const updated = document.getElementById('bus-updated');
@@ -838,63 +839,6 @@ header {
   updateClock();
   render();
 })().catch(showDataLoadError);
-
-function loadBusData() {
-  if (window.BUS_TIMETABLE_DATA) {
-    return Promise.resolve(window.BUS_TIMETABLE_DATA);
-  }
-
-  const version = '20260423';
-  const candidates = buildScriptCandidates([
-    '../../data/bus/timetable-data.js',
-    '../data/bus/timetable-data.js',
-    './data/bus/timetable-data.js',
-    'data/bus/timetable-data.js'
-  ], version);
-
-  return [...new Set(candidates)].reduce((promise, src) => {
-    return promise.catch(() => loadScript(src, 'BUS_TIMETABLE_DATA'));
-  }, Promise.reject(new Error('Initial bus load attempt')));
-}
-
-function loadShinkansenData() {
-  if (window.SHINKANSEN_TIMETABLE_DATA) {
-    return Promise.resolve(window.SHINKANSEN_TIMETABLE_DATA);
-  }
-
-  const version = '20260314';
-  const candidates = buildScriptCandidates([
-    '../../data/shinkansen/timetable-data.js',
-    '../data/shinkansen/timetable-data.js',
-    './data/shinkansen/timetable-data.js',
-    'data/shinkansen/timetable-data.js'
-  ], version);
-
-  return [...new Set(candidates)].reduce((promise, src) => {
-    return promise.catch(() => loadScript(src, 'SHINKANSEN_TIMETABLE_DATA'));
-  }, Promise.reject(new Error('Initial shinkansen load attempt')));
-}
-
-function buildScriptCandidates(paths, version) {
-  const versioned = paths.map((path) => `${path}?v=${version}`);
-  const plain = paths.slice();
-  return window.location.protocol === 'file:'
-    ? [...plain, ...versioned]
-    : [...versioned, ...plain];
-}
-
-function loadScript(src, globalName) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = () => {
-      if (window[globalName]) resolve(window[globalName]);
-      else reject(new Error(`Loaded ${src} but ${globalName} was undefined`));
-    };
-    script.onerror = () => reject(new Error(`Failed to load ${src}`));
-    document.head.appendChild(script);
-  });
-}
 
 function showDataLoadError(error) {
   const board = document.getElementById('transfer-board');

@@ -544,7 +544,7 @@ main {
   <div class="header-top">
     <div class="bus-icon">🚌</div>
     <div class="header-title">
-      <h1>福島交通バス <span class="version-label">v4.2</span> <time id="bus-updated"></time></h1>
+      <h1>福島交通バス <span class="version-label">v4.3</span> <time id="bus-updated"></time></h1>
       <p>郡山駅前 - 台新 - 静御前堂 / 郡山駅前 - 針生</p>
     </div>
     <div class="clock">
@@ -586,9 +586,10 @@ main {
 <button class="fab" onclick="scrollToNext()" title="次の便へ">⏱</button>
 
 <script src="../service-day.js"></script>
+<script src="../timetable-loader.js"></script>
 <script>
 (async function init() {
-  const data = await loadBusData();
+  const data = await loadTimetableData('bus');
   const updatedDate = data?.generatedAt?.split('T')[0];
   if (updatedDate) {
     const updated = document.getElementById('bus-updated');
@@ -822,41 +823,6 @@ main {
   updateClock();
   render();
 })().catch(showDataLoadError);
-
-function loadBusData() {
-  if (window.BUS_TIMETABLE_DATA) {
-    return Promise.resolve(window.BUS_TIMETABLE_DATA);
-  }
-
-  const version = '20260423';
-  const paths = [
-    '../../data/bus/timetable-data.js',
-    '../data/bus/timetable-data.js',
-    './data/bus/timetable-data.js',
-    'data/bus/timetable-data.js'
-  ];
-  const versioned = paths.map((path) => `${path}?v=${version}`);
-  const candidates = window.location.protocol === 'file:'
-    ? [...paths, ...versioned]
-    : [...versioned, ...paths];
-
-  return [...new Set(candidates)].reduce((promise, src) => {
-    return promise.catch(() => loadScript(src));
-  }, Promise.reject(new Error('Initial load attempt')));
-}
-
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = () => {
-      if (window.BUS_TIMETABLE_DATA) resolve(window.BUS_TIMETABLE_DATA);
-      else reject(new Error(`Loaded ${src} but bus timetable data was undefined`));
-    };
-    script.onerror = () => reject(new Error(`Failed to load ${src}`));
-    document.head.appendChild(script);
-  });
-}
 
 function showDataLoadError(error) {
   const list = document.getElementById('trip-list');
