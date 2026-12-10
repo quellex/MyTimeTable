@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -165,40 +165,12 @@ def build_upstream_map(trips: list[BusTrip]) -> dict[tuple[str, str], str]:
 
 def with_midpoint_times(
     trips: list[BusTrip],
-    midpoint_map: dict[tuple[str, str], str],
+    times_by_trip: dict[tuple[str, str], str],
 ) -> list[BusTrip]:
-    enriched: list[BusTrip] = []
-    for trip in trips:
-        enriched.append(
-            BusTrip(
-                route_no=trip.route_no,
-                destination=trip.destination,
-                platform=trip.platform,
-                departure=trip.departure,
-                arrival=trip.arrival,
-                midpoint_time=midpoint_map.get((trip.route_no, trip.departure)),
-            )
-        )
-    return enriched
-
-
-def with_upstream_times(
-    trips: list[BusTrip],
-    upstream_map: dict[tuple[str, str], str],
-) -> list[BusTrip]:
-    enriched: list[BusTrip] = []
-    for trip in trips:
-        enriched.append(
-            BusTrip(
-                route_no=trip.route_no,
-                destination=trip.destination,
-                platform=trip.platform,
-                departure=trip.departure,
-                arrival=trip.arrival,
-                midpoint_time=upstream_map.get((trip.route_no, trip.departure)),
-            )
-        )
-    return enriched
+    return [
+        replace(trip, midpoint_time=times_by_trip.get((trip.route_no, trip.departure)))
+        for trip in trips
+    ]
 
 
 def fetch_trips(url: str) -> list[BusTrip]:
@@ -225,14 +197,8 @@ def build_data() -> dict[str, Any]:
                 midpoint_def = MIDPOINTS.get(route_key)
                 if midpoint_def is not None:
                     midpoint_trips = fetch_trips(midpoint_def["urls"][direction][service_day])
-                    if direction == "down":
-                        trips = with_midpoint_times(
-                            trips, build_midpoint_map(midpoint_trips)
-                        )
-                    else:
-                        trips = with_upstream_times(
-                            trips, build_upstream_map(midpoint_trips)
-                        )
+                    build_time_map = build_midpoint_map if direction == "down" else build_upstream_map
+                    trips = with_midpoint_times(trips, build_time_map(midpoint_trips))
                 route_entry[service_day][direction] = [asdict(trip) for trip in trips]
 
         routes[route_key] = route_entry
