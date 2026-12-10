@@ -235,7 +235,7 @@ header {
   <div class="header-top">
     <div class="train-icon">🚄</div>
     <div class="header-title">
-      <h1>東北新幹線 <span class="version-label">v4.3</span></h1>
+      <h1>東北新幹線 <span class="version-label">v4.4</span></h1>
       <div class="sub">東京-上野-郡山</div>
     </div>
     <div class="clock-block">
@@ -267,6 +267,7 @@ header {
 
 <script src="../service-day.js"></script>
 <script src="../timetable-loader.js"></script>
+<script src="../timetable-scroll.js"></script>
 <script>
 (async function init() {
   const timetableData = await loadTimetableData('shinkansen');
@@ -300,29 +301,7 @@ header {
     const diff = Math.abs(toMins(end) - toMins(start));
     return `${diff > 720 ? 1440 - diff : diff}<span class="duration-unit">min</span>`;
   }
-  function listTop() {
-    const header = document.querySelector('.col-header');
-    return header ? header.getBoundingClientRect().bottom : 0;
-  }
-  function getVisibleStartMinutes() {
-    const rows = [...document.querySelectorAll('.train-row')];
-    if (!rows.length) return null;
-    const top = listTop();
-    const visible = rows.find((row) => row.getBoundingClientRect().bottom > top + 1);
-    return visible ? Number(visible.dataset.startMinutes) : Number(rows[0].dataset.startMinutes);
-  }
-  function scrollToStartMinutes(minutes) {
-    if (minutes === null || minutes === undefined || Number.isNaN(minutes)) return;
-    const rows = [...document.querySelectorAll('.train-row')];
-    if (!rows.length) return;
-    const row = rows
-      .map((el) => ({ el, distance: Math.abs(Number(el.dataset.startMinutes) - minutes) }))
-      .sort((a, b) => a.distance - b.distance)[0].el;
-    window.scrollTo({
-      top: window.scrollY + row.getBoundingClientRect().top - listTop(),
-      behavior:'auto'
-    });
-  }
+  const { getVisibleStartMinutes, scrollToStartMinutes } = createTimetableScroll('.col-header', '.train-row');
   function isWeekendMode() { return serviceDay === 'weekend'; }
   function updateServiceDayUI() {
     document.getElementById('btn-weekday').className = `day-toggle-btn${serviceDay==='weekday' ? ' active' : ''}`;

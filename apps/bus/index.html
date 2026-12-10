@@ -544,7 +544,7 @@ main {
   <div class="header-top">
     <div class="bus-icon">🚌</div>
     <div class="header-title">
-      <h1>福島交通バス <span class="version-label">v4.3</span> <time id="bus-updated"></time></h1>
+      <h1>福島交通バス <span class="version-label">v4.4</span> <time id="bus-updated"></time></h1>
       <p>郡山駅前 - 台新 - 静御前堂 / 郡山駅前 - 針生</p>
     </div>
     <div class="clock">
@@ -587,6 +587,7 @@ main {
 
 <script src="../service-day.js"></script>
 <script src="../timetable-loader.js"></script>
+<script src="../timetable-scroll.js"></script>
 <script>
 (async function init() {
   const data = await loadTimetableData('bus');
@@ -640,31 +641,7 @@ main {
     return `<div class="time-label ${kind}">${escapeHtmlText(label)}</div>`;
   }
 
-  function listTop() {
-    const header = document.querySelector('.col-header');
-    return header ? header.getBoundingClientRect().bottom : 0;
-  }
-
-  function getVisibleStartMinutes() {
-    const rows = [...document.querySelectorAll('.trip-row')];
-    if (!rows.length) return null;
-    const top = listTop();
-    const visible = rows.find((row) => row.getBoundingClientRect().bottom > top + 1);
-    return visible ? Number(visible.dataset.startMinutes) : Number(rows[0].dataset.startMinutes);
-  }
-
-  function scrollToStartMinutes(minutes) {
-    if (minutes === null || minutes === undefined || Number.isNaN(minutes)) return;
-    const rows = [...document.querySelectorAll('.trip-row')];
-    if (!rows.length) return;
-    const row = rows
-      .map((el) => ({ el, distance: Math.abs(Number(el.dataset.startMinutes) - minutes) }))
-      .sort((a, b) => a.distance - b.distance)[0].el;
-    window.scrollTo({
-      top: window.scrollY + row.getBoundingClientRect().top - listTop(),
-      behavior: 'auto'
-    });
-  }
+  const { getVisibleStartMinutes, scrollToStartMinutes } = createTimetableScroll('.col-header', '.trip-row');
 
   function getTrips() {
     const trips = Object.entries(data.routes).flatMap(([, route]) => {

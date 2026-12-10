@@ -513,7 +513,7 @@ header {
   <div class="header-top">
     <div class="combo-icon">⇄</div>
     <div class="header-title">
-      <h1>新幹線・バス <span class="version-label">v4.3</span> <time id="bus-updated"></time></h1>
+      <h1>新幹線・バス <span class="version-label">v4.4</span> <time id="bus-updated"></time></h1>
       <p>上野-郡山 / 郡山駅前バス</p>
     </div>
     <div class="clock">
@@ -552,6 +552,7 @@ header {
 
 <script src="../service-day.js"></script>
 <script src="../timetable-loader.js"></script>
+<script src="../timetable-scroll.js"></script>
 <script>
 (async function init() {
   const [busData, shinkansenData] = await Promise.all([loadTimetableData('bus'), loadTimetableData('shinkansen')]);
@@ -612,31 +613,7 @@ header {
     return replacements.reduce((label, [from, to]) => label.replace(from, to), destination);
   }
 
-  function listTop() {
-    const header = document.querySelector('.transfer-header');
-    return header ? header.getBoundingClientRect().bottom : 0;
-  }
-
-  function getVisibleStartMinutes() {
-    const rows = [...document.querySelectorAll('.leg-row')];
-    if (!rows.length) return null;
-    const top = listTop();
-    const visible = rows.find((row) => row.getBoundingClientRect().bottom > top + 1);
-    return visible ? Number(visible.dataset.startMinutes) : Number(rows[0].dataset.startMinutes);
-  }
-
-  function scrollToStartMinutes(minutes) {
-    if (minutes === null || minutes === undefined || Number.isNaN(minutes)) return;
-    const rows = [...document.querySelectorAll('.leg-row')];
-    if (!rows.length) return;
-    const row = rows
-      .map((el) => ({ el, distance: Math.abs(Number(el.dataset.startMinutes) - minutes) }))
-      .sort((a, b) => a.distance - b.distance)[0].el;
-    window.scrollTo({
-      top: window.scrollY + row.getBoundingClientRect().top - listTop(),
-      behavior: 'auto'
-    });
-  }
+  const { getVisibleStartMinutes, scrollToStartMinutes } = createTimetableScroll('.transfer-header', '.leg-row');
 
   function getTrainItems() {
     const trains = dir === 'down'
