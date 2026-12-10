@@ -194,6 +194,7 @@ def apply_arrival_corrections(
 ) -> list[Train]:
     corrected_trains: list[Train] = []
     matched_keys: set[tuple[str, str, str]] = set()
+    missing_arrivals: list[str] = []
     destination_label = "Koriyama" if direction == "down" else "Tokyo"
     context = f"[{schedule_label}] "
 
@@ -246,6 +247,8 @@ def apply_arrival_corrections(
                         + "NAVITIME type mismatch candidates for "
                         f"{train.id} departing {train.times[0]}: {fallback_types}"
                     )
+                if direction == "down":
+                    missing_arrivals.append(f"{train.id} ({train.times[0]})")
                 corrected_trains.append(train)
                 continue
 
@@ -267,6 +270,11 @@ def apply_arrival_corrections(
                 times=(train.times[0], train.times[1], corrected_arrival),
                 origin=train.origin,
             )
+        )
+
+    if missing_arrivals:
+        raise ValueError(
+            f"{context}Koriyama arrival missing for trains: {', '.join(missing_arrivals)}"
         )
 
     extra_keys = sorted(set(navitime_arrivals) - matched_keys)
@@ -342,6 +350,8 @@ def extract_trains(
             trains, navitime_arrivals, direction, schedule_label
         )
 
+    if not trains:
+        raise ValueError(f"[{schedule_label}] No trains were extracted")
     return trains
 
 
