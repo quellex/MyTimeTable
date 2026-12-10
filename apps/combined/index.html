@@ -548,6 +548,7 @@ header {
 <a class="app-switch secondary" href="../bus/index.html" title="バス時刻表へ">🚌 バス</a>
 <button class="fab" onclick="scrollToNext()" title="次の便へ">⏱</button>
 
+<script src="../service-day.js"></script>
 <script>
 (async function init() {
   const [busData, shinkansenData] = await Promise.all([loadBusData(), loadShinkansenData()]);
@@ -558,7 +559,7 @@ header {
     updated.textContent = `バス更新 ${updatedDate.replaceAll('-', '/')}`;
   }
   const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
-  let serviceDay = currentServiceDay();
+  let serviceDay = currentTimetableServiceDay();
   let dir = 'down';
   let hasAutoScrolled = false;
 
@@ -578,10 +579,6 @@ header {
     return hh * 60 + mm;
   }
 
-  function currentServiceDay() {
-    const today = new Date().getDay();
-    return today === 0 || today === 6 ? 'weekend' : 'weekday';
-  }
 
   function durationText(start, end) {
     if (!start || !end) return '';
@@ -803,7 +800,6 @@ header {
   window.setServiceDay = function setServiceDay(nextDay) {
     const visibleStartMinutes = getVisibleStartMinutes();
     serviceDay = nextDay;
-    localStorage.setItem('combined-service-day', serviceDay);
     render({ scrollToStartMinutes: visibleStartMinutes });
   };
 
@@ -815,14 +811,6 @@ header {
   };
 
   window.scrollToNext = function scrollToNext() {
-    const todayServiceDay = currentServiceDay();
-    if (serviceDay !== todayServiceDay) {
-      serviceDay = todayServiceDay;
-      localStorage.setItem('combined-service-day', serviceDay);
-      render();
-      setTimeout(scrollToNextItem, 0);
-      return;
-    }
     scrollToNextItem();
   };
 
@@ -834,9 +822,7 @@ header {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  const savedDay = localStorage.getItem('combined-service-day');
   const savedDir = localStorage.getItem('combined-dir');
-  if (savedDay === 'weekday' || savedDay === 'weekend') serviceDay = savedDay;
   if (savedDir === 'down' || savedDir === 'up') dir = savedDir;
 
   setInterval(updateClock, 1000);

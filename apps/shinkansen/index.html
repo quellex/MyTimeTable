@@ -265,6 +265,7 @@ header {
 <a class="app-switch secondary" href="../combined/index.html" title="新幹線とバスをまとめて見る">⇄ まとめ</a>
 <button class="fab" onclick="scrollToNow()">⏱</button>
 
+<script src="../service-day.js"></script>
 <script>
 (async function init() {
   const timetableData = await loadTimetableData();
@@ -272,11 +273,10 @@ header {
 
   // ── State ──────────────────────────────────────────────
   let dir = 'down';
-  let serviceDay = loadInitialServiceDay();
+  let serviceDay = currentTimetableServiceDay();
 
   // ── Clock ──────────────────────────────────────────────
   const DAY_NAMES = ['日','月','火','水','木','金','土'];
-  function isWeekend(d) { const w=d.getDay(); return w===0||w===6; }
 
   function updateClock() {
     const now = new Date();
@@ -295,7 +295,6 @@ header {
   // ── Helpers ────────────────────────────────────────────
   function toMins(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
   function nowMins() { const n=new Date(); return n.getHours()*60+n.getMinutes(); }
-  function currentServiceDay() { return isWeekend(new Date()) ? 'weekend' : 'weekday'; }
   function durationText(start, end) {
     const diff = Math.abs(toMins(end) - toMins(start));
     return `${diff > 720 ? 1440 - diff : diff}<span class="duration-unit">min</span>`;
@@ -322,9 +321,6 @@ header {
       top: window.scrollY + row.getBoundingClientRect().top - listTop(),
       behavior:'auto'
     });
-  }
-  function loadInitialServiceDay() {
-    return currentServiceDay();
   }
   function isWeekendMode() { return serviceDay === 'weekend'; }
   function updateServiceDayUI() {
@@ -434,20 +430,10 @@ header {
   window.setServiceDay = function setServiceDay(nextServiceDay) {
     const visibleStartMinutes = getVisibleStartMinutes();
     serviceDay = nextServiceDay;
-    localStorage.setItem('shinkansen-service-day', serviceDay);
     updateServiceDayUI();
     render({ scrollToStartMinutes: visibleStartMinutes });
   };
   window.scrollToNow = function scrollToNow() {
-    const todayServiceDay = currentServiceDay();
-    if (serviceDay !== todayServiceDay) {
-      serviceDay = todayServiceDay;
-      localStorage.setItem('shinkansen-service-day', serviceDay);
-      updateServiceDayUI();
-      render();
-      setTimeout(scrollToNextTrain, 0);
-      return;
-    }
     scrollToNextTrain();
   };
   function scrollToNextTrain() {

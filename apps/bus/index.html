@@ -585,6 +585,7 @@ main {
 <a class="app-switch secondary" href="../combined/index.html" title="新幹線とバスをまとめて見る">⇄ まとめ</a>
 <button class="fab" onclick="scrollToNext()" title="次の便へ">⏱</button>
 
+<script src="../service-day.js"></script>
 <script>
 (async function init() {
   const data = await loadBusData();
@@ -600,7 +601,7 @@ main {
   let hasAutoScrolled = false;
 
   function loadInitialServiceDay() {
-    return currentServiceDay();
+    return currentTimetableServiceDay();
   }
 
   function updateClock() {
@@ -619,10 +620,6 @@ main {
     return hh * 60 + mm;
   }
 
-  function currentServiceDay() {
-    const today = new Date().getDay();
-    return today === 0 || today === 6 ? 'weekend' : 'weekday';
-  }
 
   function durationText(start, end) {
     if (!start || !end) return '';
@@ -789,7 +786,6 @@ main {
   window.setServiceDay = function setServiceDay(nextDay) {
     const visibleStartMinutes = getVisibleStartMinutes();
     serviceDay = nextDay;
-    localStorage.setItem('bus-service-day', serviceDay);
     render({ scrollToStartMinutes: visibleStartMinutes });
   };
 
@@ -800,14 +796,6 @@ main {
   };
 
   window.scrollToNext = function scrollToNext() {
-    const todayServiceDay = currentServiceDay();
-    if (serviceDay !== todayServiceDay) {
-      serviceDay = todayServiceDay;
-      localStorage.setItem('bus-service-day', serviceDay);
-      render();
-      setTimeout(scrollToNextTrip, 0);
-      return;
-    }
     scrollToNextTrip();
   };
 
