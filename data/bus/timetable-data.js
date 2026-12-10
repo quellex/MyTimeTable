@@ -1,6 +1,6 @@
 // Bus timetable data (generated from Fukushima Kotsu pages)
 window.BUS_TIMETABLE_DATA = {
-  "generatedAt": "2026-04-24T22:51:47",
+  "generatedAt": "2026-12-10T22:11:03",
   "routes": {
     "taishin": {
       "label": "郡山駅前 ⇄ 台新",
@@ -402,22 +402,6 @@ window.BUS_TIMETABLE_DATA = {
             "midpoint_time": "15:20"
           },
           {
-            "route_no": "1B",
-            "destination": "コスモス循環池ノ台先回り",
-            "platform": "11",
-            "departure": "15:10",
-            "arrival": "15:27",
-            "midpoint_time": "15:32"
-          },
-          {
-            "route_no": "1A",
-            "destination": "コスモス循環西ノ内先回り",
-            "platform": "10",
-            "departure": "15:20",
-            "arrival": "15:57",
-            "midpoint_time": "15:52"
-          },
-          {
             "route_no": "20-4",
             "destination": "大槻 [麓山経由]",
             "platform": "11",
@@ -448,22 +432,6 @@ window.BUS_TIMETABLE_DATA = {
             "departure": "15:55",
             "arrival": "16:14",
             "midpoint_time": "16:20"
-          },
-          {
-            "route_no": "1B",
-            "destination": "コスモス循環池ノ台先回り",
-            "platform": "11",
-            "departure": "16:10",
-            "arrival": "16:27",
-            "midpoint_time": "16:32"
-          },
-          {
-            "route_no": "1A",
-            "destination": "コスモス循環西ノ内先回り",
-            "platform": "10",
-            "departure": "16:20",
-            "arrival": "17:01",
-            "midpoint_time": "16:56"
           },
           {
             "route_no": "20-4",
@@ -525,9 +493,9 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "21-1",
             "destination": "静団地 [市役所経由]",
             "platform": "9",
-            "departure": "17:55",
-            "arrival": "18:14",
-            "midpoint_time": "18:20"
+            "departure": "17:40",
+            "arrival": "17:59",
+            "midpoint_time": "18:05"
           },
           {
             "route_no": "20-4",
@@ -549,9 +517,9 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "21-1",
             "destination": "静団地 [市役所経由]",
             "platform": "9",
-            "departure": "18:55",
-            "arrival": "19:14",
-            "midpoint_time": "19:20"
+            "departure": "18:40",
+            "arrival": "18:59",
+            "midpoint_time": "19:05"
           },
           {
             "route_no": "1A",
@@ -578,20 +546,20 @@ window.BUS_TIMETABLE_DATA = {
             "midpoint_time": "20:02"
           },
           {
+            "route_no": "21-1",
+            "destination": "静団地 [市役所経由]",
+            "platform": "9",
+            "departure": "19:40",
+            "arrival": "19:58",
+            "midpoint_time": "20:05"
+          },
+          {
             "route_no": "1A",
             "destination": "コスモス循環西ノ内先回り",
             "platform": "10",
             "departure": "19:40",
             "arrival": "20:17",
             "midpoint_time": "20:12"
-          },
-          {
-            "route_no": "21-1",
-            "destination": "静団地 [市役所経由]",
-            "platform": "9",
-            "departure": "19:55",
-            "arrival": "20:13",
-            "midpoint_time": "20:20"
           },
           {
             "route_no": "20-4",
@@ -1079,22 +1047,6 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1B",
             "destination": "郡山駅前 [コスモス循環希望ヶ丘経由]",
             "platform": "1",
-            "departure": "15:27",
-            "arrival": "16:10",
-            "midpoint_time": null
-          },
-          {
-            "route_no": "1A",
-            "destination": "郡山駅前 [コスモス循環文化通り経由]",
-            "platform": "2",
-            "departure": "15:57",
-            "arrival": "16:20",
-            "midpoint_time": "15:52"
-          },
-          {
-            "route_no": "1B",
-            "destination": "郡山駅前 [コスモス循環希望ヶ丘経由]",
-            "platform": "1",
             "departure": "15:57",
             "arrival": "16:43",
             "midpoint_time": null
@@ -1116,14 +1068,6 @@ window.BUS_TIMETABLE_DATA = {
             "midpoint_time": "16:22"
           },
           {
-            "route_no": "1B",
-            "destination": "郡山駅前 [コスモス循環希望ヶ丘経由]",
-            "platform": "1",
-            "departure": "16:27",
-            "arrival": "17:13",
-            "midpoint_time": null
-          },
-          {
             "route_no": "1-1",
             "destination": "郡山駅前 [市役所経由]",
             "platform": "2",
@@ -1138,14 +1082,6 @@ window.BUS_TIMETABLE_DATA = {
             "departure": "16:57",
             "arrival": "17:48",
             "midpoint_time": null
-          },
-          {
-            "route_no": "1A",
-            "destination": "郡山駅前 [コスモス循環文化通り経由]",
-            "platform": "2",
-            "departure": "17:01",
-            "arrival": "17:25",
-            "midpoint_time": "16:56"
           },
           {
             "route_no": "1-4",
@@ -1199,9 +1135,9 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1-1",
             "destination": "郡山駅前 [市役所経由]",
             "platform": "2",
-            "departure": "18:34",
-            "arrival": "19:02",
-            "midpoint_time": "18:20"
+            "departure": "18:19",
+            "arrival": "18:47",
+            "midpoint_time": "18:05"
           },
           {
             "route_no": "1B",
@@ -1603,9 +1539,9 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "21-1",
             "destination": "静団地 [市役所経由]",
             "platform": "9",
-            "departure": "18:55",
-            "arrival": "19:14",
-            "midpoint_time": "19:20"
+            "departure": "18:50",
+            "arrival": "19:09",
+            "midpoint_time": "19:15"
           },
           {
             "route_no": "1B",
@@ -2026,20 +1962,20 @@ window.BUS_TIMETABLE_DATA = {
             "midpoint_time": null
           },
           {
+            "route_no": "1-1",
+            "destination": "郡山駅前 [市役所経由]",
+            "platform": "2",
+            "departure": "19:22",
+            "arrival": "19:45",
+            "midpoint_time": "19:15"
+          },
+          {
             "route_no": "1-4",
             "destination": "郡山駅前 [麓山経由]",
             "platform": "2",
             "departure": "19:26",
             "arrival": "19:47",
             "midpoint_time": null
-          },
-          {
-            "route_no": "1-1",
-            "destination": "郡山駅前 [市役所経由]",
-            "platform": "2",
-            "departure": "19:27",
-            "arrival": "19:50",
-            "midpoint_time": "19:20"
           },
           {
             "route_no": "1B",
@@ -2096,7 +2032,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
             "departure": "6:55",
-            "arrival": "7:16",
+            "arrival": "7:18",
             "midpoint_time": null
           },
           {
@@ -2104,7 +2040,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [山根町・柴宮団地経由]",
             "platform": "7",
             "departure": "7:40",
-            "arrival": "7:57",
+            "arrival": "8:04",
             "midpoint_time": null
           },
           {
@@ -2112,7 +2048,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [山根町・柴宮団地経由]",
             "platform": "7",
             "departure": "8:00",
-            "arrival": "8:17",
+            "arrival": "8:23",
             "midpoint_time": null
           },
           {
@@ -2120,7 +2056,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
             "departure": "8:15",
-            "arrival": "8:39",
+            "arrival": "8:41",
             "midpoint_time": null
           },
           {
@@ -2128,7 +2064,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [山根町・柴宮団地経由]",
             "platform": "7",
             "departure": "9:00",
-            "arrival": "9:17",
+            "arrival": "9:19",
             "midpoint_time": null
           },
           {
@@ -2160,7 +2096,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [山根町・柴宮団地経由]",
             "platform": "7",
             "departure": "12:00",
-            "arrival": "12:17",
+            "arrival": "12:19",
             "midpoint_time": null
           },
           {
@@ -2176,7 +2112,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
             "departure": "13:15",
-            "arrival": "13:39",
+            "arrival": "13:38",
             "midpoint_time": null
           },
           {
@@ -2184,15 +2120,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [山根町・柴宮団地経由]",
             "platform": "7",
             "departure": "14:00",
-            "arrival": "14:17",
-            "midpoint_time": null
-          },
-          {
-            "route_no": "33-1",
-            "destination": "免許センター [市役所・柴宮経由]",
-            "platform": "9",
-            "departure": "14:15",
-            "arrival": "14:39",
+            "arrival": "14:19",
             "midpoint_time": null
           },
           {
@@ -2200,7 +2128,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
             "departure": "15:15",
-            "arrival": "15:39",
+            "arrival": "15:38",
             "midpoint_time": null
           },
           {
@@ -2208,7 +2136,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [山根町・柴宮団地経由]",
             "platform": "7",
             "departure": "16:00",
-            "arrival": "16:17",
+            "arrival": "16:19",
             "midpoint_time": null
           },
           {
@@ -2216,7 +2144,7 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
             "departure": "16:15",
-            "arrival": "16:39",
+            "arrival": "16:42",
             "midpoint_time": null
           },
           {
@@ -2224,47 +2152,47 @@ window.BUS_TIMETABLE_DATA = {
             "destination": "免許センター [山根町・柴宮団地経由]",
             "platform": "7",
             "departure": "17:00",
-            "arrival": "17:17",
+            "arrival": "17:24",
             "midpoint_time": null
           },
           {
             "route_no": "33-1",
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
-            "departure": "17:15",
-            "arrival": "17:44",
+            "departure": "17:10",
+            "arrival": "17:39",
             "midpoint_time": null
           },
           {
             "route_no": "33-2",
             "destination": "免許センター [山根町・柴宮団地経由]",
             "platform": "7",
+            "departure": "18:00",
+            "arrival": "18:24",
+            "midpoint_time": null
+          },
+          {
+            "route_no": "33-1",
+            "destination": "免許センター [市役所・柴宮経由]",
+            "platform": "9",
             "departure": "18:10",
-            "arrival": "18:27",
+            "arrival": "18:39",
             "midpoint_time": null
           },
           {
             "route_no": "33-1",
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
-            "departure": "18:20",
-            "arrival": "18:49",
+            "departure": "19:00",
+            "arrival": "19:26",
             "midpoint_time": null
           },
           {
             "route_no": "33-1",
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
-            "departure": "19:20",
-            "arrival": "19:44",
-            "midpoint_time": null
-          },
-          {
-            "route_no": "33-1",
-            "destination": "免許センター [市役所・柴宮経由]",
-            "platform": "9",
-            "departure": "20:05",
-            "arrival": "20:26",
+            "departure": "20:00",
+            "arrival": "20:21",
             "midpoint_time": null
           }
         ],
@@ -2273,7 +2201,7 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "7:21",
+            "departure": "7:23",
             "arrival": "7:52",
             "midpoint_time": null
           },
@@ -2281,39 +2209,39 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1-1",
             "destination": "郡山駅前 [市役所経由]",
             "platform": "1",
-            "departure": "7:44",
-            "arrival": "8:25",
+            "departure": "7:49",
+            "arrival": "8:35",
             "midpoint_time": null
           },
           {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "8:29",
-            "arrival": "8:55",
+            "departure": "8:34",
+            "arrival": "9:03",
             "midpoint_time": null
           },
           {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "8:49",
-            "arrival": "9:15",
+            "departure": "8:52",
+            "arrival": "9:17",
             "midpoint_time": null
           },
           {
             "route_no": "1-1",
             "destination": "郡山駅前 [市役所経由]",
             "platform": "1",
-            "departure": "9:03",
-            "arrival": "9:30",
+            "departure": "9:06",
+            "arrival": "9:33",
             "midpoint_time": null
           },
           {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "9:47",
+            "departure": "9:48",
             "arrival": "10:13",
             "midpoint_time": null
           },
@@ -2345,7 +2273,7 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "12:44",
+            "departure": "12:45",
             "arrival": "13:10",
             "midpoint_time": null
           },
@@ -2369,7 +2297,7 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "14:44",
+            "departure": "14:45",
             "arrival": "15:10",
             "midpoint_time": null
           },
@@ -2393,7 +2321,7 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "16:47",
+            "departure": "16:48",
             "arrival": "17:13",
             "midpoint_time": null
           },
@@ -2401,40 +2329,40 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1-1",
             "destination": "郡山駅前 [市役所経由]",
             "platform": "1",
-            "departure": "17:05",
-            "arrival": "17:37",
+            "departure": "17:09",
+            "arrival": "17:41",
             "midpoint_time": null
           },
           {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "17:49",
-            "arrival": "18:15",
+            "departure": "17:52",
+            "arrival": "18:21",
             "midpoint_time": null
           },
           {
             "route_no": "1-1",
             "destination": "郡山駅前 [市役所経由]",
             "platform": "1",
-            "departure": "18:08",
-            "arrival": "18:40",
+            "departure": "18:09",
+            "arrival": "18:44",
             "midpoint_time": null
           },
           {
             "route_no": "1-2",
             "destination": "郡山駅前 [山根町経由]",
             "platform": "1",
-            "departure": "18:59",
-            "arrival": "19:25",
+            "departure": "18:51",
+            "arrival": "19:15",
             "midpoint_time": null
           },
           {
             "route_no": "1-1",
             "destination": "郡山駅前 [市役所経由]",
             "platform": "1",
-            "departure": "20:08",
-            "arrival": "20:32",
+            "departure": "19:52",
+            "arrival": "20:15",
             "midpoint_time": null
           }
         ]
@@ -2549,16 +2477,16 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "33-1",
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
-            "departure": "19:25",
-            "arrival": "19:49",
+            "departure": "19:00",
+            "arrival": "19:24",
             "midpoint_time": null
           },
           {
             "route_no": "33-1",
             "destination": "免許センター [市役所・柴宮経由]",
             "platform": "9",
-            "departure": "20:20",
-            "arrival": "20:41",
+            "departure": "20:00",
+            "arrival": "20:23",
             "midpoint_time": null
           }
         ],
@@ -2671,8 +2599,8 @@ window.BUS_TIMETABLE_DATA = {
             "route_no": "1-1",
             "destination": "郡山駅前 [市役所経由]",
             "platform": "1",
-            "departure": "20:13",
-            "arrival": "20:37",
+            "departure": "19:50",
+            "arrival": "20:14",
             "midpoint_time": null
           }
         ]
