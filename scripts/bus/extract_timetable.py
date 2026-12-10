@@ -112,9 +112,13 @@ def parse_trips(html: str) -> list[BusTrip]:
         raise ValueError("timeTable not found")
 
     trips: list[BusTrip] = []
-    for row in table.select("tbody tr"):
+    invalid_rows: list[int] = []
+    for row_number, row in enumerate(table.select("tbody tr"), start=1):
         cells = row.find_all("td")
+        if not cells:
+            continue
         if len(cells) < 6:
+            invalid_rows.append(row_number)
             continue
 
         route_no = normalize_text(cells[0])
@@ -123,7 +127,8 @@ def parse_trips(html: str) -> list[BusTrip]:
         departure = extract_time(cells[3])
         arrival = extract_time(cells[5])
 
-        if departure is None or arrival is None:
+        if not route_no or not destination or departure is None or arrival is None:
+            invalid_rows.append(row_number)
             continue
 
         trips.append(
@@ -135,6 +140,11 @@ def parse_trips(html: str) -> list[BusTrip]:
                 arrival=arrival,
             )
         )
+
+    if invalid_rows:
+        raise ValueError(f"Invalid timetable rows: {', '.join(map(str, invalid_rows))}")
+    if not trips:
+        raise ValueError("No trips were extracted")
 
     return sorted(trips, key=lambda trip: (sort_key_hhmm(trip.departure), sort_key_hhmm(trip.arrival), trip.route_no))
 
@@ -191,6 +201,13 @@ def with_upstream_times(
     return enriched
 
 
+def fetch_trips(url: str) -> list[BusTrip]:
+    try:
+        return parse_trips(fetch_html(url))
+    except ValueError as error:
+        raise ValueError(f"{url}: {error}") from error
+
+
 def build_data() -> dict[str, Any]:
     routes: dict[str, Any] = {}
     for route_key, route_def in ROUTES.items():
@@ -204,12 +221,10 @@ def build_data() -> dict[str, Any]:
 
         for direction in ("down", "up"):
             for service_day in ("weekday", "weekend"):
-                html = fetch_html(route_def["urls"][direction][service_day])
-                trips = parse_trips(html)
+                trips = fetch_trips(route_def["urls"][direction][service_day])
                 midpoint_def = MIDPOINTS.get(route_key)
                 if midpoint_def is not None:
-                    midpoint_html = fetch_html(midpoint_def["urls"][direction][service_day])
-                    midpoint_trips = parse_trips(midpoint_html)
+                    midpoint_trips = fetch_trips(midpoint_def["urls"][direction][service_day])
                     if direction == "down":
                         trips = with_midpoint_times(
                             trips, build_midpoint_map(midpoint_trips)
