@@ -87,6 +87,14 @@ header {
   text-transform: uppercase;
 }
 
+#bus-updated {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.8);
+}
+
 .version-label {
   display: inline-flex;
   align-items: center;
@@ -503,7 +511,7 @@ header {
   <div class="header-top">
     <div class="combo-icon">⇄</div>
     <div class="header-title">
-      <h1>新幹線・バス <span class="version-label">v3.0</span></h1>
+      <h1>新幹線・バス <span class="version-label">v3.0</span> <time id="bus-updated"></time></h1>
       <p>上野-郡山 / 郡山駅前バス</p>
     </div>
     <div class="clock">
@@ -543,6 +551,12 @@ header {
 <script>
 (async function init() {
   const [busData, shinkansenData] = await Promise.all([loadBusData(), loadShinkansenData()]);
+  const updatedDate = busData?.generatedAt?.split('T')[0];
+  if (updatedDate) {
+    const updated = document.getElementById('bus-updated');
+    updated.dateTime = updatedDate;
+    updated.textContent = `バス更新 ${updatedDate.replaceAll('-', '/')}`;
+  }
   const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
   let serviceDay = currentServiceDay();
   let dir = 'down';
