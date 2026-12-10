@@ -95,6 +95,8 @@ header {
   color: rgba(255, 255, 255, 0.8);
 }
 
+.next-chip[hidden] { display: none; }
+
 .version-label {
   display: inline-flex;
   align-items: center;
@@ -646,7 +648,6 @@ header {
       const tokyoTime = dir === 'down' ? train.times[0] : train.times[2];
       return {
         kind: 'train',
-        id: `train-${dir}-${train.id}-${departure}`,
         departure,
         arrival,
         depLabel: dir === 'down' ? '上野' : '郡山',
@@ -661,9 +662,8 @@ header {
 
   function getBusItems() {
     return Object.entries(busData.routes).flatMap(([, route]) => {
-      return route[serviceDay][dir].map((trip, index) => ({
+      return route[serviceDay][dir].map((trip) => ({
         kind: 'bus',
-        id: `bus-${dir}-${trip.route_no}-${trip.departure}-${index}`,
         departure: trip.departure,
         arrival: trip.arrival,
         depLabel: route.stops[dir][0],
@@ -699,19 +699,6 @@ header {
     });
   }
 
-  function nextItemId(items, nowMinutes) {
-    let nextId = null;
-    let minDiff = Infinity;
-    items.forEach((item) => {
-      const diff = toMinutes(item.departure) - nowMinutes;
-      if (diff >= 0 && diff < minDiff) {
-        minDiff = diff;
-        nextId = item.id;
-      }
-    });
-    return nextId;
-  }
-
   function groupByTransferTime(items) {
     const groups = new Map();
     items.forEach((item) => {
@@ -725,15 +712,13 @@ header {
     return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }
 
-  function renderItem(item, nextId, nowMinutes) {
-    const isPast = toMinutes(item.departure) < nowMinutes;
-    const isNext = item.id === nextId;
+  function renderItem(item) {
     return `
-      <section class="leg-row ${item.kind}${isPast ? ' past' : ''}${isNext ? ' next' : ''}" data-start-minutes="${toMinutes(item.transferTime)}">
+      <section class="leg-row ${item.kind}" data-kind="${item.kind}" data-start-minutes="${toMinutes(item.transferTime)}" data-departure-minutes="${toMinutes(item.departure)}">
         <div class="item-main">
           <span class="mode-badge">${escapeHtmlText(item.badge)}</span>
           <div class="item-title">${escapeHtmlText(item.title)}</div>
-          <div class="item-meta">${isNext ? '<span class="next-chip">次発</span>' : ''}<span>${escapeHtmlText(item.meta)}</span></div>
+          <div class="item-meta"><span class="next-chip" hidden>次発</span><span>${escapeHtmlText(item.meta)}</span></div>
         </div>
         <div class="time-cell departure">
           <div class="time-label dep">${escapeHtmlText(item.depLabel)}</div>
@@ -748,13 +733,13 @@ header {
     `;
   }
 
-  function renderCell(items, nextId, nowMinutes) {
+  function renderCell(items) {
     if (!items.length) return '<div class="slot-cell blank" aria-hidden="true"></div>';
-    const html = items.map((item) => renderItem(item, nextId, nowMinutes)).join('');
+    const html = items.map(renderItem).join('');
     return `<div class="slot-cell">${html}</div>`;
   }
 
-  function renderTransferBoard(leftItems, rightItems, leftNextId, rightNextId, nowMinutes) {
+  function renderTransferBoard(leftItems, rightItems) {
     if (!leftItems.length && !rightItems.length) {
       return '<div class="empty">この条件の便は見つかりませんでした。</div>';
     }
@@ -767,8 +752,8 @@ header {
     let html = '';
     transferTimes.forEach((transferTime) => {
       html += `<div class="transfer-slot" data-transfer-minutes="${toMinutes(transferTime)}">
-        ${renderCell(leftGroups.get(transferTime) || [], leftNextId, nowMinutes)}
-        ${renderCell(rightGroups.get(transferTime) || [], rightNextId, nowMinutes)}
+        ${renderCell(leftGroups.get(transferTime) || [])}
+        ${renderCell(rightGroups.get(transferTime) || [])}
       </div>`;
     });
     return html;
@@ -781,15 +766,9 @@ header {
     const busItems = sortByTransferTime(getBusItems());
     const leftItems = dir === 'down' ? trainItems : busItems;
     const rightItems = dir === 'down' ? busItems : trainItems;
-    const now = new Date();
-    const nowMinutes = now.getHours() * 60 + now.getMinutes();
-    document.getElementById('transfer-board').innerHTML = renderTransferBoard(
-      leftItems,
-      rightItems,
-      nextItemId(leftItems, nowMinutes),
-      nextItemId(rightItems, nowMinutes),
-      nowMinutes
-    );
+    document.getElementById('transfer-board').innerHTML = renderTransferBoard(leftItems, rightItems);
+    lastStatusMinute = undefined;
+    refreshTripStatus();
     if (!hasAutoScrolled) {
       hasAutoScrolled = true;
       setTimeout(scrollToNextItem, 0);
@@ -814,7 +793,33 @@ header {
     scrollToNextItem();
   };
 
+  let lastStatusMinute;
+
+  function refreshTripStatus() {
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    if (nowMinutes === lastStatusMinute) return;
+    lastStatusMinute = nowMinutes;
+    const rows = document.querySelectorAll('#transfer-board .leg-row');
+    const nextRows = new Map();
+    for (const row of rows) {
+      const departure = Number(row.dataset.departureMinutes);
+      const past = departure < nowMinutes;
+      row.classList.toggle('past', past);
+      if (past) continue;
+      const group = row.dataset.kind || '';
+      const next = nextRows.get(group);
+      if (!next || departure < Number(next.dataset.departureMinutes)) nextRows.set(group, row);
+    }
+    const next = new Set(nextRows.values());
+    for (const row of rows) {
+      row.classList.toggle('next', next.has(row));
+      row.querySelector('.next-chip').hidden = !next.has(row);
+    }
+  }
+
   function scrollToNextItem() {
+    refreshTripStatus();
     const rows = [...document.querySelectorAll('.leg-row.next')];
     const el = rows
       .map((row) => ({ row, minutes: Number(row.dataset.startMinutes) }))
@@ -826,7 +831,10 @@ header {
   if (savedDir === 'down' || savedDir === 'up') dir = savedDir;
 
   setInterval(updateClock, 1000);
-  setInterval(render, 60000);
+  setInterval(refreshTripStatus, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshTripStatus();
+  });
   updateClock();
   render();
 })().catch(showDataLoadError);
