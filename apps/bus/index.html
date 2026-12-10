@@ -626,8 +626,9 @@ main {
 
   function durationText(start, end) {
     if (!start || !end) return '';
-    const diff = Math.abs(toMinutes(end) - toMinutes(start));
-    return `${diff > 720 ? 1440 - diff : diff}<span class="duration-unit">min</span>`;
+    const diff = (toMinutes(end) - toMinutes(start) + 1440) % 1440;
+    if (diff > 720) return '';
+    return `${diff}<span class="duration-unit">min</span>`;
   }
 
   function escapeHtmlText(value) {
@@ -740,24 +741,34 @@ main {
         const secondStopTime = dir === 'down' ? trip.arrival : trip.departure;
         const thirdStopLabel = dir === 'down' ? (trip.midpointStop || '') : trip.toStop;
         const thirdStopTime = dir === 'down' ? (trip.midpoint_time || '') : trip.arrival;
+        const reversed = firstStopTime && secondStopTime && thirdStopTime &&
+          (!durationText(firstStopTime, secondStopTime) || !durationText(secondStopTime, thirdStopTime));
+        const stopOrder = reversed
+          ? (dir === 'down'
+            ? [firstStopLabel, thirdStopLabel, secondStopLabel]
+            : [secondStopLabel, firstStopLabel, thirdStopLabel])
+          : [];
+        const secondDuration = reversed ? '' : durationText(firstStopTime, secondStopTime);
+        const thirdDuration = reversed ? '' : durationText(secondStopTime, thirdStopTime);
         html += `
           <section class="trip-row${isPast ? ' past' : ''}${isNext ? ' next' : ''}" data-start-minutes="${toMinutes(trip.departure)}" data-departure-minutes="${toMinutes(trip.departure)}">
             <div class="trip-main">
               <span class="route-no">${escapeHtmlText(trip.route_no)}</span>
               <div class="trip-destination">${escapeHtmlText(trip.destination)}</div>
               <div class="trip-meta"><span class="next-chip"${isNext ? '' : ' hidden'}>次発</span><span>のりば ${escapeHtmlText(trip.platform)}</span></div>
+              ${reversed ? `<div class="trip-meta">${escapeHtmlText(stopOrder.join(' → '))}</div>` : ''}
             </div>
             <div class="time-cell departure">
               ${timeLabelHtml('dep', firstStopLabel)}
               <div class="time-value">${escapeHtmlText(firstStopTime)}</div>
             </div>
             <div class="time-cell midpoint">
-              ${durationText(firstStopTime, secondStopTime) ? `<span class="duration-badge">${durationText(firstStopTime, secondStopTime)}</span>` : ''}
+              ${secondDuration ? `<span class="duration-badge">${secondDuration}</span>` : ''}
               ${timeLabelHtml('mid', secondStopLabel)}
               <div class="time-value">${escapeHtmlText(secondStopTime)}</div>
             </div>
             <div class="time-cell arrival">
-              ${durationText(secondStopTime, thirdStopTime) ? `<span class="duration-badge">${durationText(secondStopTime, thirdStopTime)}</span>` : ''}
+              ${thirdDuration ? `<span class="duration-badge">${thirdDuration}</span>` : ''}
               ${timeLabelHtml('arr', thirdStopLabel)}
               <div class="time-value">${escapeHtmlText(thirdStopTime)}</div>
             </div>
