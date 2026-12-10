@@ -87,6 +87,8 @@ header {
   color: rgba(255, 255, 255, 0.8);
 }
 
+.next-chip[hidden] { display: none; }
+
 .version-label {
   display: inline-flex;
   align-items: center;
@@ -735,11 +737,11 @@ main {
         const thirdStopLabel = dir === 'down' ? (trip.midpointStop || '') : trip.toStop;
         const thirdStopTime = dir === 'down' ? (trip.midpoint_time || '') : trip.arrival;
         html += `
-          <section class="trip-row${isPast ? ' past' : ''}${isNext ? ' next' : ''}" data-start-minutes="${toMinutes(trip.departure)}">
+          <section class="trip-row${isPast ? ' past' : ''}${isNext ? ' next' : ''}" data-start-minutes="${toMinutes(trip.departure)}" data-departure-minutes="${toMinutes(trip.departure)}">
             <div class="trip-main">
               <span class="route-no">${trip.route_no}</span>
               <div class="trip-destination">${trip.destination}</div>
-              <div class="trip-meta">${isNext ? '<span class="next-chip">次発</span>' : ''}<span>のりば ${trip.platform}</span></div>
+              <div class="trip-meta"><span class="next-chip"${isNext ? '' : ' hidden'}>次発</span><span>のりば ${trip.platform}</span></div>
             </div>
             <div class="time-cell departure">
               ${timeLabelHtml('dep', firstStopLabel)}
@@ -761,6 +763,7 @@ main {
     });
 
     list.innerHTML = html;
+    lastStatusMinute = nowMinutes;
     if (!hasAutoScrolled) {
       hasAutoScrolled = true;
       setTimeout(scrollToNextTrip, 0);
@@ -793,12 +796,39 @@ main {
     scrollToNextTrip();
   };
 
+  let lastStatusMinute;
+
+  function refreshTripStatus() {
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    if (nowMinutes === lastStatusMinute) return;
+    lastStatusMinute = nowMinutes;
+    const rows = document.querySelectorAll('#trip-list .trip-row');
+    let nextRow;
+    for (const row of rows) {
+      const departure = Number(row.dataset.departureMinutes);
+      const past = departure < nowMinutes;
+      row.classList.toggle('past', past);
+      if (past) continue;
+      if (!nextRow || departure < Number(nextRow.dataset.departureMinutes)) nextRow = row;
+    }
+    for (const row of rows) {
+      row.classList.toggle('next', row === nextRow);
+      row.querySelector('.next-chip').hidden = row !== nextRow;
+    }
+  }
+
   function scrollToNextTrip() {
+    refreshTripStatus();
     const el = document.querySelector('.trip-row.next');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   setInterval(updateClock, 1000);
+  setInterval(refreshTripStatus, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshTripStatus();
+  });
   updateClock();
   render();
 })().catch(showDataLoadError);
